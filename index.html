@@ -527,6 +527,45 @@ input,textarea,select{font:inherit;color:inherit}
 .gd-metrics{font-size:11.5px;color:#87766a;margin-top:8px;line-height:1.5}
 .gd-note{margin:8px 0 0;padding:9px 11px;border-left:3px solid #cbbcf0;background:#faf7ff;border-radius:0 10px 10px 0;font-size:11.5px;color:#5f5872;line-height:1.6}
 
+/* ── 🏷️ 라운지 · 오늘의 할인·이벤트 ─────────────────── */
+.deals-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.deals-head .mnav b{min-width:140px}
+.deal-cats{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 11px}
+.deal-cats .dcat{
+  border:1px solid #efe3d1;background:#fdf8ef;border-radius:999px;padding:6px 11px;
+  font-size:11.5px;font-weight:800;color:#92806c;display:inline-flex;align-items:center;gap:5px;
+}
+.deal-cats .dcat em{font-style:normal;font-size:10.5px;font-weight:800;color:#b5a58f}
+.deal-cats .dcat.on{background:#4a3a2e;border-color:#4a3a2e;color:#fff}
+.deal-cats .dcat.on em{color:rgba(255,255,255,.72)}
+.deal-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.deal-card{
+  background:#fff;border:1px solid #f2e9d9;border-radius:16px;padding:10px 11px 9px;
+  display:flex;flex-direction:column;gap:4px;min-width:0;
+}
+.dc-top{display:flex;align-items:center;gap:6px}
+.dc-cat{font-size:10px;font-weight:900;border-radius:999px;padding:2px 7px;letter-spacing:.2px;line-height:1.5}
+.dc-cat.naverpay{background:#e9f7ec;color:#2f7d4b}
+.dc-cat.franchise{background:#fff1e7;color:#b4642b}
+.dc-cat.etc{background:#eef1f8;color:#5a6a92}
+.dc-title{font-size:12.5px;font-weight:800;color:#3f3026;line-height:1.35;overflow-wrap:anywhere}
+.dc-benefit{font-size:13px;font-weight:900;color:#c4453a;letter-spacing:-.2px;line-height:1.35;overflow-wrap:anywhere}
+.dc-meta{display:flex;flex-direction:column;gap:2px;margin-top:2px;font-size:11px;color:#8b7a67;line-height:1.45}
+.dc-meta span{display:block;overflow-wrap:anywhere}
+.dc-meta b{color:#6d5d4d;font-weight:800;margin-right:5px}
+.dc-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:3px}
+.dc-src{font-size:11px;font-weight:800;color:#a3703f;text-decoration:none;border-bottom:1px solid #ecd9be}
+.dc-src:hover{color:#8a5a25;border-color:#dcc097}
+.dc-nosrc{font-size:10.5px;font-weight:800;color:#b3a696}
+.dc-empty{
+  grid-column:1/-1;text-align:center;color:#9c8b77;font-size:12px;line-height:1.6;
+  background:#fdfaf4;border:1px dashed #ecdfc9;border-radius:16px;padding:22px 14px;
+  display:flex;flex-direction:column;gap:5px;
+}
+.dc-empty span{font-size:11px;color:#b0a08c}
+.deal-note{margin:11px 0 0;font-size:10.5px;color:#a0907c;line-height:1.55}
+.deal-note b{color:#8a7a66}
+
 /* ── 🔒 Google 로그인 게이트 ────────────────────────── */
 .authgate{
   position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;
@@ -871,6 +910,8 @@ input,textarea,select{font:inherit;color:inherit}
   .gday .glabel{font-size:8px}
   .gday .glabel i{width:5px;height:5px;margin-top:1px}
   .gym-day{margin-top:10px}
+  .deal-list{grid-template-columns:1fr}
+  .deals-head .mnav b{min-width:0;font-size:12px}
   .emojis button{width:40px;height:40px;font-size:18px}
   .swatches button{width:34px;height:34px}
   .acts-end .btn{min-height:40px}
@@ -927,6 +968,7 @@ input,textarea,select{font:inherit;color:inherit}
         <button type="button" data-speed="1" class="on" title="보통 속도">1×</button>
         <button type="button" data-speed="2" title="두 배 속도">2×</button>
       </div>
+      <button type="button" class="btn icon" id="btnDeals" aria-label="오늘의 할인" title="라운지 · 오늘의 할인·이벤트">🏷️</button>
       <button type="button" class="btn icon" id="btnGym" aria-label="운동 달력" title="월간 운동 달력">🏋️</button>
       <button type="button" class="btn mode" id="runModeBtn" title="실행 방식 전환">🕓 피클 대기</button>
       <button type="button" class="btn primary" id="btnHire">＋ 비서 채용</button>
@@ -989,6 +1031,7 @@ input,textarea,select{font:inherit;color:inherit}
             <p class="zc-desc" id="zcDesc"></p>
             <div class="zc-foot">
               <span class="zc-who" id="zcWho">아직 비어 있어요</span>
+              <button type="button" class="btn mini" id="zcAsk" hidden>💬 지시하기</button>
               <button type="button" class="btn mini primary" id="zcAct">💬 여기서 지시하기</button>
             </div>
           </div>
@@ -1188,6 +1231,29 @@ input,textarea,select{font:inherit;color:inherit}
       <button type="button" class="btn" data-close>닫기</button>
       <button type="button" class="btn" id="btnClearKey">키 삭제</button>
       <button type="button" class="btn primary" id="btnSaveSettings">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 🏷️ 라운지 · 오늘의 할인·이벤트 ══ -->
+<div class="modal" id="modalDeals" role="dialog" aria-modal="true" aria-label="라운지 오늘의 할인 이벤트">
+  <div class="sheet wide">
+    <div class="deals-head">
+      <h3>🏷️ 라운지 · 오늘의 할인·이벤트</h3>
+      <div class="mnav">
+        <button type="button" id="dealPrev" aria-label="이전 날짜">‹</button>
+        <b id="dealDate">오늘 기준</b>
+        <button type="button" id="dealNext" aria-label="다음 날짜">›</button>
+      </div>
+    </div>
+    <p class="desc" id="dealSub">모모 정리 · 불러오는 중…</p>
+    <div class="deal-cats" id="dealCats"></div>
+    <div class="deal-list" id="dealList"></div>
+    <p class="deal-note">💡 조건·예산은 바뀔 수 있어요. 결제 전에 <b>출처 보기</b>로 원문을 확인하세요. 확인된 항목만 올립니다.</p>
+    <div class="acts-end">
+      <button type="button" class="btn" id="btnDealSync">DB 새로고침</button>
+      <button type="button" class="btn" id="btnDealAsk">💬 여기서 지시하기</button>
+      <button type="button" class="btn primary" data-close>닫기</button>
     </div>
   </div>
 </div>
@@ -1426,8 +1492,8 @@ var ZONE_DEFS = [
     desc:'가운데 파스텔 책상 셋, 비서들이 각자 앉아 맡은 일을 처리하는 자리예요.' },
   { id:'meet',     name:'대회의실',   emoji:'🗣️', tint:'#fdeff3', accent:'#dfa0b6', tag:'회의',
     desc:'둥근 원목 테이블과 초록 의자, 지시가 들어오면 팀이 여기 모여 분담을 정해요.' },
-  { id:'lounge',   name:'휴식공간',   emoji:'☕', tint:'#fdf1e9', accent:'#e0a98c', tag:'휴게',
-    desc:'초록 소파와 커피바, 일이 끝나면 잠깐 쉬어가는 자리예요.' },
+  { id:'lounge',   name:'휴식공간',   emoji:'☕', tint:'#fdf1e9', accent:'#e0a98c', tag:'휴게 · 할인',
+    desc:'초록 소파와 커피바, 일이 끝나면 잠깐 쉬어가는 자리예요. 누르면 오늘의 할인·이벤트 보드가 열립니다.' },
   { id:'report',   name:'보고대',     emoji:'📬', tint:'#eef6f5', accent:'#84c3bb', tag:'보고',
     desc:'아래쪽 입구 계단과 매트, 결과를 들고 사장님 앞에 서는 자리예요.' },
   { id:'gym',      name:'헬스장',     emoji:'🏋️', tint:'#f2eefb', accent:'#a89bd9', tag:'운동',
@@ -1490,6 +1556,9 @@ var state = {
   workouts: null,      /* 'YYYY-MM-DD' -> {intensity, label, workouts[], metrics, gemini} */
   gymMonth: '',
   gymDay: '',
+  deals: null,         /* 'YYYY-MM-DD' -> {date, updatedByName, updatedAt, items[]} */
+  dealDate: '',        /* 라운지 할인 보드에서 보고 있는 날짜 */
+  dealCat: 'all',      /* all | naverpay | franchise | etc */
   artifacts: [],       /* 결과물 — {id,type,url,title,text,agentId,agentName,taskId,createdAt,fromRemote} */
   docFilter: 'all',    /* 결과물 탭 필터: all|image|video|link|file|report */
   counter: 0
@@ -3362,6 +3431,7 @@ function selectZone(id){
   renderSelCard();
   renderZoneCard();
   if (id === 'gym') openGym();
+  else if (id === 'lounge') openDeals();
 }
 
 function zoneOccupants(id){
@@ -3397,15 +3467,17 @@ function renderZoneCard(){
   var wh = $('#zcWho');
   if (wh) wh.textContent = who.length ? who.map(function(m){ return m.name; }).join(' · ') + ' 근무 중' : '아직 비어 있어요';
   var act = $('#zcAct');
-  if (act) act.textContent = z.id === 'gym' ? '🏋️ 운동 달력 열기' : '💬 여기서 지시하기';
+  if (act) act.textContent = z.id === 'gym' ? '🏋️ 운동 달력 열기'
+    : (z.id === 'lounge' ? '🏷️ 오늘의 할인·이벤트' : '💬 여기서 지시하기');
+  var ask = $('#zcAsk'); if (ask) ask.hidden = (z.id !== 'lounge');
   renderZoneList();
   updateOfficeHint();
 }
 
-function zoneAction(){
-  var z = state.zoneSel ? zoneById(state.zoneSel) : null;
+/* 구역 자리에서 바로 지시 — 채팅 탭과 입력창을 그 구역으로 옮긴다. */
+function instructInZone(zid){
+  var z = zid ? zoneById(zid) : null;
   if (!z) return;
-  if (z.id === 'gym') { openGym(); return; }
   var who = visibleMembers().filter(function(m){ return m.zone === z.id; });
   var target = who.length ? who[0] : leader();
   if (isNarrow()) setMobileView('chat'); else selectTab('chat');
@@ -3414,6 +3486,15 @@ function zoneAction(){
   var input = $('#taskInput');
   if (input) { input.placeholder = z.name + '에서 지시합니다…'; try { input.focus(); } catch (e) {} }
   toast(z.name + '에서 지시합니다 ✍️');
+  return target;
+}
+
+function zoneAction(){
+  var z = state.zoneSel ? zoneById(state.zoneSel) : null;
+  if (!z) return;
+  if (z.id === 'gym') { openGym(); return; }
+  if (z.id === 'lounge') { openDeals(); return; }
+  instructInZone(z.id);
 }
 
 function renderSelCard(){
@@ -5325,7 +5406,7 @@ function pollDb(){
   if (!FB.online) { FB.checking = true; renderDbBadge(); }
   /* 결과물에는 이미지(base64)가 섞이므로 10초에 한 번만 받아 온다 (첫 회는 바로) */
   var wantArt = (FB.artTick++ % 4 === 0);
-  Promise.all([fbReq('/agents'), fbReq('/messages'), fbReq('/tasks'), fbReq('/workouts'),
+  Promise.all([fbReq('/agents'), fbReq('/messages'), fbReq('/tasks'), fbReq('/workouts'), fbReq('/deals'),
                wantArt ? fbReq('/artifacts') : Promise.resolve(null)]).then(function(res){
     var wasOffline = !FB.online;
     FB.online = true;
@@ -5333,7 +5414,7 @@ function pollDb(){
     FB.checking = false;
     FB.lastSyncAt = Date.now();
     FB.lastError = '';
-    var agents = res[0], messages = res[1], tasks = res[2], workouts = res[3], artifacts = res[4];
+    var agents = res[0], messages = res[1], tasks = res[2], workouts = res[3], deals = res[4], artifacts = res[5];
     if (!agents || !Object.keys(agents).length || !agents.momo) {
       seedDb();
     }
@@ -5350,6 +5431,9 @@ function pollDb(){
       seedWorkouts();
     }
     if ($('#modalGym') && $('#modalGym').classList.contains('on')) renderGym();
+    if (deals && typeof deals === 'object' && Object.keys(deals).length) mergeDeals(deals);
+    else if (typeof seedDeals === 'function') seedDeals();
+    if ($('#modalDeals') && $('#modalDeals').classList.contains('on')) renderDeals();
     renderDbBadge();
     if (wasOffline) toast('🔴 실시간 DB에 연결됐어요');
   }).catch(function(e){
@@ -6647,6 +6731,367 @@ function saveArtifactForm(){
 
 
 /* ══════════════════════════════════════════════════════════
+   25d. 🏷️ 라운지 · 오늘의 할인·이벤트 (실시간 DB /deals)
+   DB 규격
+     /deals/{YYYY-MM-DD}.json = {
+       date, updatedBy, updatedByName, updatedAt,
+       items:[{ category, title, benefit, period, method, url }]
+     }
+     /deals/latest.json  = 같은 모양의 하루치 (date 필드로 날짜를 읽는다)
+   · 날짜가 여러 개면 최신 날짜부터 보여주고 ‹ › 로 날짜를 옮겨 다닌다.
+   · 확인되지 않은 할인은 지어내지 않는다 — DB·내장 시드에 있는 것만 그대로 그린다.
+   ══════════════════════════════════════════════════════════ */
+var DEAL_CATS = [
+  { key:'all',       label:'전체' },
+  { key:'naverpay',  label:'네이버페이' },
+  { key:'franchise', label:'프랜차이즈' },
+  { key:'etc',       label:'기타' }
+];
+
+/* 이름표만 보고 분류를 못 읽을 때 제목으로 추정하는 브랜드 목록 */
+var DEAL_FRANCHISE_RE = /(빽다방|던킨|파리바게뜨|뚜레쥬르|스타벅스|투썸|이디야|메가커피|컴포즈|배스킨|베스킨|맥도날드|버거킹|롯데리아|맘스터치|KFC|서브웨이|피자|치킨|교촌|BBQ|bhc|김밥|본죽|한솔|세븐일레븐|GS25|CU|이마트24|휴게소|이월드|에버랜드|롯데월드|커피앳웍스)/i;
+var DEAL_NAVER_RE = /(네이버\s*페이|네이버멤버십|네이버\s*멤버십|npay)/i;
+
+/* 2026-11-29 모모가 pay.naver.com 원문으로 확인해 넣은 시드.
+   DB가 비어 있거나 연결 전일 때 이 목록을 그대로 보여준다 (지어낸 항목 없음). */
+var DEFAULT_DEALS = {
+  '2026-11-29': {
+    date: '2026-11-29',
+    updatedBy: 'momo',
+    updatedByName: '모모',
+    updatedAt: 1795925100000,
+    items: [
+      { category:'프랜차이즈', title:'빽다방', benefit:'50% 적립',
+        period:'2026.11.16 ~ 11.30', method:'포인트·머니 5천원 이상 현장결제 (앱주문 불가) · 인당 최대 1만원',
+        url:'https://pay.naver.com/benefit/payment/detail/24278798653715' },
+      { category:'프랜차이즈', title:'던킨', benefit:'두바이st 시리즈 4종 50% 할인',
+        period:'2026.11.09 ~ 11.30', method:'Npay QR 결제',
+        url:'https://m.blog.naver.com/nv_npay/224470024552' },
+      { category:'프랜차이즈', title:'파리바게뜨', benefit:'5% 즉시할인 + 5% 포인트 적립',
+        period:'2026.11.11 ~ 2027.12.31', method:'네이버플러스 멤버십 회원 · Npay QR 현장결제 · 1일 1회 최대 5천원',
+        url:'https://mkt.naver.com/event/mo/paba_membership' },
+      { category:'프랜차이즈', title:'커피앳웍스', benefit:'7% 할인',
+        period:'2026.11.01 ~ 11.30', method:'Npay QR 결제 · 1회 최대 7천원',
+        url:'https://pay.naver.com/benefit/payment/detail/24278798653692' },
+      { category:'프랜차이즈', title:'용인휴게소', benefit:'50% 적립',
+        period:'2026.11.06 ~ 12.06', method:'포인트·머니 1만원 이상 결제 · 기간 내 1인 5만원 한도',
+        url:'https://pay.naver.com/benefit/payment/detail/24278798653676' },
+      { category:'프랜차이즈', title:'세븐일레븐', benefit:'즉석 치킨 3종 20% 할인',
+        period:'2026.11.01 ~ 11.30', method:'포인트·머니 QR 결제 (카드·삼성페이 불가)',
+        url:'https://pay.naver.com/benefit/payment/detail/24278798653631' },
+      { category:'프랜차이즈', title:'GS25', benefit:'와인·위스키·샤또와인 20% 할인',
+        period:'2026.11.01 ~ 11.30', method:'포인트·머니 QR 결제 (카드·복합결제 불가)',
+        url:'https://pay.naver.com/benefit/payment/detail/24278798653564' },
+      { category:'프랜차이즈', title:'이마트24', benefit:'인기 맥주 9종 4캔 20% 적립',
+        period:'2026.11.01 ~ 11.30', method:'포인트·머니 QR · 계정당 1.4만원 한도 · 12/31 적립',
+        url:'https://pay.naver.com/benefit/payment/detail/24278798653653' },
+      { category:'네이버페이', title:'진에어', benefit:'최대 2만원 적립 + 즉시할인',
+        period:'2026.11.19 10:00 ~ 11.30 23:59', method:'매일 10시 20만원↑ 결제 시 5천원 즉시할인(선착순 100명) · 40만/60만↑ 결제 시 1만/1.5만 포인트',
+        url:'https://pay.naver.com/member/notice/200022205' },
+      { category:'네이버페이', title:'엔스테이션몰', benefit:'10만원↑ 결제 시 1만원 즉시할인',
+        period:'2026.11.25 ~ 12.06', method:'네이버페이 결제 · 중복 참여 가능 (예산 소진 시 조기 종료)',
+        url:'https://pay.naver.com/member/notice/200022236' },
+      { category:'네이버페이', title:'웅진 바로보네', benefit:'2만원↑ 1,500원 / 4만원↑ 3,000원 즉시할인',
+        period:'2026.11.06 ~ 11.30', method:'네이버페이 결제 · 구간별 각 1회',
+        url:'https://pay.naver.com/member/notice/200022252' },
+      { category:'네이버페이', title:'여기어때 국내숙소', benefit:'8만원↑ 4천원 즉시할인',
+        period:'2026.11.01 ~ 11.30', method:'네이버페이 결제 · 일 선착순, ID당 기간 내 1회',
+        url:'https://pay.naver.com/benefit/payment/detail/24278798653636' },
+      { category:'네이버페이', title:'올리브영', benefit:'1만원↑ 2천원 적립 + 웹툰 쿠키 10개',
+        period:'2026.11.08 ~ 11.30', method:'네이버페이 결제 · 07~12년생 대상 · 12/18 일괄 적립',
+        url:'https://pay.naver.com/benefit/payment/detail/24278798653546' },
+      { category:'네이버페이', title:'내셔널지오그래픽', benefit:'10만원↑ 1만원 즉시할인',
+        period:'2026.11.25 ~ 12.06', method:'네이버페이 결제 · 선착순 (예산 소진 시 종료)',
+        url:'https://pay.naver.com/benefit/payment/detail/24278798653740' },
+      { category:'네이버페이', title:'휠라', benefit:'15만원↑ 5천원 즉시할인',
+        period:'2026.11.23 ~ 12.03', method:'네이버페이 결제 · 선착순',
+        url:'https://pay.naver.com/benefit/payment/detail/24278798653728' },
+      { category:'네이버페이', title:'LG전자', benefit:'15만원↑ 7% 적립 (최대 10만원)',
+        period:'2026.10.29 ~ 11.30', method:'네이버페이 결제 · 12/31 일괄 적립',
+        url:'https://pay.naver.com/benefit/payment/detail/24278798653598' },
+      { category:'네이버페이', title:'이케아', benefit:'20만원↑ 4천원 적립',
+        period:'2026.11.26 ~ 12.22', method:'네이버페이 결제 · 2027.1.29 일괄 적립',
+        url:'https://pay.naver.com/benefit/payment/detail/24278798653596' },
+      { category:'기타', title:'갤러리아 식품관', benefit:'2만원↑ 3천원 적립',
+        period:'2026.11.01 ~ 11.30', method:'매장 포인트·머니 결제 · 기간 내 1회 · 카드 결제 불가',
+        url:'https://pay.naver.com/benefit/payment/detail/24278798653630' }
+    ]
+  }
+};
+
+var DEALS = { seeded: false };
+
+function dealCatKey(cat, title){
+  var c = String(cat || '').trim();
+  var t = String(title || '');
+  if (/네이버\s*페이|npay/i.test(c)) return 'naverpay';
+  if (/프랜차이즈|매장|브랜드/.test(c)) return 'franchise';
+  if (/기타|카드|쿠폰/.test(c)) return 'etc';
+  if (DEAL_NAVER_RE.test(t)) return 'naverpay';
+  if (DEAL_FRANCHISE_RE.test(t)) return 'franchise';
+  return 'etc';
+}
+function dealCatLabel(key){
+  for (var i = 0; i < DEAL_CATS.length; i++) if (DEAL_CATS[i].key === key) return DEAL_CATS[i].label;
+  return '기타';
+}
+
+function normDealItem(x){
+  if (!x || typeof x !== 'object') return null;
+  var title = String(x.title || x.name || '').trim();
+  if (!title) return null;
+  var cat = String(x.category || x.cat || '').trim();
+  return {
+    category: cat || '기타',
+    title: title,
+    benefit: String(x.benefit || x.discount || '').trim(),
+    period: String(x.period || x.schedule || '').trim(),
+    method: String(x.method || x.condition || '').trim(),
+    url: String(x.url || x.link || '').trim()
+  };
+}
+
+/* 하루치 → { date, updatedBy, updatedByName, updatedAt, items[] } */
+function normDealDay(src, key){
+  if (!src || typeof src !== 'object') return null;
+  var raw = src.items;
+  var arr = [];
+  if (Array.isArray(raw)) arr = raw.slice();
+  else if (raw && typeof raw === 'object') {
+    Object.keys(raw).forEach(function(k){ arr.push(raw[k]); });
+  }
+  var items = [];
+  for (var i = 0; i < arr.length; i++) {
+    var it = normDealItem(arr[i]);
+    if (it) items.push(it);
+  }
+  if (!items.length) return null;
+  var iso = /^\d{4}-\d{2}-\d{2}$/.test(String(key || '')) ? String(key) : '';
+  var date = String(src.date || iso || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = iso;
+  if (!date) return null;
+  return {
+    date: date,
+    updatedBy: String(src.updatedBy || '').trim(),
+    updatedByName: String(src.updatedByName || '').trim(),
+    updatedAt: Number(src.updatedAt) || 0,
+    items: items
+  };
+}
+
+function dealDays(){
+  var d = state.deals;
+  if (d && typeof d === 'object' && Object.keys(d).length) return d;
+  return DEFAULT_DEALS;
+}
+function dayDeals(iso){
+  if (!iso) return null;
+  var all = dealDays();
+  return all[iso] || null;
+}
+function dealDates(){
+  var all = dealDays();
+  var out = [];
+  Object.keys(all).forEach(function(k){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+    var d = all[k];
+    if (d && d.items && d.items.length) out.push(k);
+  });
+  out.sort();
+  return out;
+}
+function latestDealDate(){
+  var ds = dealDates();
+  return ds.length ? ds[ds.length - 1] : '';
+}
+function dealItems(day, cat){
+  var items = (day && day.items) ? day.items : [];
+  if (!cat || cat === 'all') return items.slice();
+  return items.filter(function(x){ return dealCatKey(x.category, x.title) === cat; });
+}
+
+function dealStamp(ts, iso){
+  if (!ts) return '';
+  var s = fmtTime(ts);
+  var d = new Date(ts);
+  var dayIso = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  if (iso && dayIso !== iso) return fmtDate(ts) + ' ' + s;
+  return s;
+}
+function dealSourceText(){
+  if (typeof fbOn !== 'function' || !fbOn()) return 'DB 꺼짐 · 내장 목록';
+  if (!FB.online) return 'DB 연결 안 됨 · 내장 목록';
+  return '실시간 DB';
+}
+
+function openDeals(){
+  var ds = dealDates();
+  if (!state.dealDate || !dayDeals(state.dealDate)) {
+    state.dealDate = ds.length ? ds[ds.length - 1] : isoOf(new Date());
+  }
+  renderDeals();
+  openModal('modalDeals');
+  refreshDeals(true);
+}
+
+function renderDeals(){
+  var box = $('#dealList'); if (!box) return;
+  var ds = dealDates();
+  var iso = state.dealDate || (ds.length ? ds[ds.length - 1] : '');
+  state.dealDate = iso;
+  var day = dayDeals(iso);
+
+  var dt = $('#dealDate');
+  if (dt) dt.textContent = iso ? (iso + ' 기준') : '날짜 없음';
+  var sub = $('#dealSub');
+  if (sub) {
+    if (!day) {
+      sub.textContent = '이 날짜에 정리된 할인이 아직 없어요 · ' + dealSourceText();
+    } else {
+      var by = day.updatedByName || '모모';
+      var when = dealStamp(day.updatedAt, iso);
+      sub.textContent = by + ' 정리 · ' + day.items.length + '건' +
+        (when ? ' · ' + when + ' 갱신' : '') + ' · ' + dealSourceText();
+    }
+  }
+  var idx = ds.indexOf(iso);
+  var prev = $('#dealPrev'); if (prev) prev.disabled = (idx <= 0);
+  var next = $('#dealNext'); if (next) next.disabled = (idx < 0 || idx >= ds.length - 1);
+  renderDealCats(day);
+  renderDealList(day);
+}
+
+function renderDealCats(day){
+  var box = $('#dealCats'); if (!box) return;
+  var items = (day && day.items) ? day.items : [];
+  var counts = { all: items.length, naverpay: 0, franchise: 0, etc: 0 };
+  items.forEach(function(x){ counts[dealCatKey(x.category, x.title)]++; });
+  box.innerHTML = DEAL_CATS.map(function(c){
+    var on = (state.dealCat || 'all') === c.key;
+    var n = counts[c.key] || 0;
+    return '<button type="button" class="dcat' + (on ? ' on' : '') + '" data-dealcat="' + c.key + '"' +
+      ' aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(c.label) +
+      '<em>' + n + '</em></button>';
+  }).join('');
+}
+
+function dealCardHtml(x){
+  var key = dealCatKey(x.category, x.title);
+  var url = String(x.url || '');
+  var src = /^https?:\/\//i.test(url)
+    ? '<a class="dc-src" href="' + esc(url) + '" target="_blank" rel="noopener" data-dealurl="' + esc(url) + '">출처 보기 ↗</a>'
+    : '<span class="dc-nosrc">출처 미확인</span>';
+  return '<article class="deal-card">' +
+    '<div class="dc-top"><span class="dc-cat ' + key + '">' + esc(dealCatLabel(key)) + '</span></div>' +
+    '<b class="dc-title">' + esc(x.title) + '</b>' +
+    (x.benefit ? '<div class="dc-benefit">' + esc(x.benefit) + '</div>' : '') +
+    '<div class="dc-meta">' +
+      (x.period ? '<span><b>기간</b>' + esc(x.period) + '</span>' : '') +
+      (x.method ? '<span><b>결제</b>' + esc(x.method) + '</span>' : '') +
+    '</div>' +
+    '<div class="dc-foot">' + src + '</div>' +
+  '</article>';
+}
+
+function renderDealList(day){
+  var box = $('#dealList'); if (!box) return;
+  var items = dealItems(day, state.dealCat);
+  if (!items.length) {
+    box.innerHTML = '<div class="dc-empty">' +
+      (day ? '이 분류에는 정리된 할인이 없어요.' : '이 날짜의 할인 정리가 아직 없어요.') +
+      '<span>DB 새로고침을 누르거나, 라운지에서 정리를 지시해 보세요.</span></div>';
+    return;
+  }
+  box.innerHTML = items.map(dealCardHtml).join('');
+}
+
+function setDealCat(key){
+  state.dealCat = key || 'all';
+  var day = dayDeals(state.dealDate);
+  renderDealCats(day);
+  renderDealList(day);
+}
+
+/* ‹(이전 날짜) / ›(다음 날짜) */
+function shiftDealDate(delta){
+  var ds = dealDates();
+  if (!ds.length) return;
+  var idx = ds.indexOf(state.dealDate);
+  if (idx < 0) idx = ds.length - 1;
+  var ni = Math.max(0, Math.min(ds.length - 1, idx + delta));
+  state.dealDate = ds[ni];
+  renderDeals();
+}
+function selectDealDate(iso){
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return;
+  state.dealDate = iso;
+  renderDeals();
+}
+
+/* DB → 화면. 날짜 키(YYYY-MM-DD)와 latest 를 모두 받아들인다. */
+function mergeDeals(remote){
+  var base = {};
+  var k;
+  for (k in DEFAULT_DEALS) if (DEFAULT_DEALS.hasOwnProperty(k)) base[k] = DEFAULT_DEALS[k];
+  for (k in (state.deals || {})) {
+    if (!state.deals.hasOwnProperty(k)) continue;
+    var prev = state.deals[k];
+    if (prev && prev.items && prev.items.length) base[k] = prev;
+  }
+  if (remote && typeof remote === 'object') {
+    Object.keys(remote).forEach(function(key){
+      var day = normDealDay(remote[key], key);
+      if (day) base[day.date] = day;
+    });
+  }
+  state.deals = base;
+  return base;
+}
+
+function seedDeals(){
+  if (typeof fbOn !== 'function' || !fbOn()) return Promise.resolve(null);
+  if (DEALS.seeded) return Promise.resolve(null);
+  if (typeof fbLocked === 'function' && fbLocked()) return Promise.resolve(null);
+  DEALS.seeded = true;
+  return fbPut('/deals', DEFAULT_DEALS).catch(function(e){
+    DEALS.seeded = false;
+    FB.lastError = e.message;
+    return null;
+  });
+}
+
+function refreshDeals(silent){
+  if (typeof fbOn !== 'function' || !fbOn()) {
+    if (!silent) toast('실시간 DB가 꺼져 있어 내장 목록을 보여줍니다');
+    return Promise.resolve(null);
+  }
+  if (typeof fbLocked === 'function' && fbLocked()) {
+    if (!silent) toast('Google 로그인 후 DB에서 받아옵니다');
+    return Promise.resolve(null);
+  }
+  if (!silent) toast('할인 보드를 새로고침합니다');
+  return fbReq('/deals').then(function(d){
+    if (d && typeof d === 'object' && Object.keys(d).length) mergeDeals(d);
+    else seedDeals();
+    if ($('#modalDeals') && $('#modalDeals').classList.contains('on')) renderDeals();
+    return d;
+  }).catch(function(e){
+    FB.lastError = e.message;
+    if (!silent) toast('DB ' + e.message);
+    return null;
+  });
+}
+
+/* 모달 안에서 바로 지시하기 — 라운지에 있는 비서(없으면 팀장)에게 */
+function dealsAsk(){
+  closeModal('modalDeals');
+  state.zoneSel = 'lounge';
+  renderZoneCard();
+  instructInZone('lounge');
+}
+
+
+/* ══════════════════════════════════════════════════════════
    25. 파일 저장 · 클립보드
    ══════════════════════════════════════════════════════════ */
 function downloadFile(name, text){
@@ -6973,6 +7418,7 @@ function bindUI(){
   var st = $('#btnSettings'); if (st) st.onclick = openSettings;
   var ex = $('#btnExport'); if (ex) ex.onclick = exportAll;
   var gymBtn = $('#btnGym'); if (gymBtn) gymBtn.onclick = openGym;
+  var dealBtn = $('#btnDeals'); if (dealBtn) dealBtn.onclick = openDeals;
 
   $$('#speedSeg button').forEach(function(b){
     b.onclick = function(){
@@ -7027,6 +7473,8 @@ function bindUI(){
 
   /* 구역 상세 카드 */
   var zac = $('#zcAct'); if (zac) zac.onclick = zoneAction;
+  var zaq = $('#zcAsk');
+  if (zaq) zaq.onclick = function(){ if (state.zoneSel) instructInZone(state.zoneSel); };
   var zx = $('#zcX'); if (zx) zx.onclick = function(){ selectZone(null); };
   $$('.mapfoot [data-zone]').forEach(function(el){
     el.onclick = function(){ selectZone(el.getAttribute('data-zone')); };
@@ -7046,6 +7494,30 @@ function bindUI(){
   });
   var gs = $('#btnGymSync');
   if (gs) gs.onclick = function(){ if (typeof syncNow === 'function') syncNow(); toast('운동 기록을 새로고침합니다'); };
+
+  /* 라운지 · 오늘의 할인 보드 */
+  var dp = $('#dealPrev'); if (dp) dp.onclick = function(){ shiftDealDate(-1); };
+  var dn = $('#dealNext'); if (dn) dn.onclick = function(){ shiftDealDate(1); };
+  var dcbox = $('#dealCats');
+  if (dcbox) dcbox.addEventListener('click', function(e){
+    var el = e.target;
+    while (el && el !== dcbox) {
+      var cat = el.getAttribute ? el.getAttribute('data-dealcat') : null;
+      if (cat) { setDealCat(cat); return; }
+      el = el.parentNode;
+    }
+  });
+  var dl = $('#dealList');
+  if (dl) dl.addEventListener('click', function(e){
+    var el = e.target;
+    while (el && el !== dl) {
+      var u = el.getAttribute ? el.getAttribute('data-dealurl') : null;
+      if (u) { if (e.preventDefault) e.preventDefault(); openUrl(u); return; }
+      el = el.parentNode;
+    }
+  });
+  var dsn = $('#btnDealSync'); if (dsn) dsn.onclick = function(){ refreshDeals(false); };
+  var das = $('#btnDealAsk'); if (das) das.onclick = dealsAsk;
 
   /* 모바일 화면 전환 (구버전 mtabs 대응) */
   $$('.mtab').forEach(function(b){
