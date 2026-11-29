@@ -417,6 +417,7 @@ input,textarea,select{font:inherit;color:inherit}
 .pill.lo{background:#e9f7ee;color:#3f8a63}
 .pill.rs{background:#f4f1ea;color:#8d7d68}
 .pill.bad{background:#fde7e3;color:#b3261e;box-shadow:0 0 0 1px rgba(229,83,61,.25) inset}
+.pill.planned{background:#eef3ff;color:#4a6bb5;box-shadow:0 0 0 1px rgba(74,107,181,.25) inset}
 /* 🚫 한도 초과 — 흐리게 보이고 복구 버튼이 붙는다 */
 .item.quotacard{background:#fff8f6;border-color:#f3c9c1}
 .bar{height:5px;background:#f3ead9;border-radius:99px;margin-top:8px;overflow:hidden}
@@ -502,6 +503,11 @@ input,textarea,select{font:inherit;color:inherit}
 .gday.md{background:#fff9ec;border-color:#f3e3bd}
 .gday.lo{background:#f2fbf5;border-color:#cdeada}
 .gday.rs{background:#f8f6f1;border-color:#ebe6da}
+.gday.plan{border-style:dashed;border-width:1.5px}
+.gday.plan .dnum{color:#7a6a59}
+.gday.plan .glabel span{font-style:normal}
+.gday .planmark{position:absolute;top:3px;right:4px;font-size:9px;line-height:1}
+.gday.hasplan{padding-right:16px}
 .gday.today .dnum{color:#d05b5b}
 .gday.today{box-shadow:inset 0 0 0 1.5px #f0b6b6}
 .gday.sel{box-shadow:inset 0 0 0 2px #4a3a2e}
@@ -515,6 +521,9 @@ input,textarea,select{font:inherit;color:inherit}
 .gd-list li b{display:block;font-size:12.5px}
 .gd-list li span{display:block;font-size:11px;color:#93826e;line-height:1.4}
 .gd-list em{font-style:normal;flex:0 0 auto}
+.gd-list.plan li{border-style:dashed;background:#fbfaf6}
+.gd-sec{font-size:11px;font-weight:800;color:#8a7460;letter-spacing:.2px;margin:10px 0 5px}
+.gd-sec .sec-hint{font-weight:600;color:#a99a86}
 .gd-metrics{font-size:11.5px;color:#87766a;margin-top:8px;line-height:1.5}
 .gd-note{margin:8px 0 0;padding:9px 11px;border-left:3px solid #cbbcf0;background:#faf7ff;border-radius:0 10px 10px 0;font-size:11.5px;color:#5f5872;line-height:1.6}
 
@@ -1194,12 +1203,13 @@ input,textarea,select{font:inherit;color:inherit}
         <button type="button" id="gymNext" aria-label="다음 달">›</button>
       </div>
     </div>
-    <p class="desc">가민 커넥트 기록과 제미나이 분석을 날짜별로 봅니다.</p>
+    <p class="desc">가민 커넥트 기록과 제미나이 분석을 날짜별로 봅니다. 점선 칸은 제미나이가 짜 둔 예정 훈련입니다.</p>
     <div class="legend">
       <span><i style="background:#ef5350"></i>고강도</span>
       <span><i style="background:#f6b93b"></i>중강도</span>
       <span><i style="background:#4cc38a"></i>저강도</span>
       <span><i style="background:#b9b3a3"></i>휴식</span>
+      <span class="lg-plan">📅 점선 = 예정</span>
     </div>
     <div class="cal" id="gymCal"></div>
     <div class="gym-day" id="gymDay"></div>
@@ -5794,6 +5804,52 @@ var INTENSITY = {
   rest:   { label:'휴식',   color:'#b9b3a3', emoji:'⚪', cls:'rs' }
 };
 
+/* ── 예정 훈련(제미나이 주간 플랜) ────────────────────────
+   /workouts/{날짜}.json 에 아래 중 하나로 들어오면 '예정'으로 읽는다.
+     { isPlan: true, planned: { name, detail, intensity } }
+     { planned: [ {name, detail, intensity}, ... ] }   (완료 기록과 함께 있어도 됨)
+     { isPlan: true, label: '러닝 8km', intensity: 'medium' }  → workouts/label 을 예정으로 간주
+   완료 운동(:workouts 배열)과 예정(:planned)은 따로 표시한다. */
+function normPlanItem(x){
+  if (!x) return null;
+  if (typeof x === 'string') return { name:x, detail:'', intensity:'medium' };
+  if (typeof x !== 'object') return null;
+  return {
+    name: x.name || x.label || '예정 훈련',
+    detail: x.detail || x.note || '',
+    intensity: INTENSITY[x.intensity] ? x.intensity : 'medium'
+  };
+}
+function plannedItems(w){
+  if (!w || typeof w !== 'object') return [];
+  var out = [];
+  var p = w.planned;
+  if (Array.isArray(p)) {
+    p.forEach(function(x){ var n = normPlanItem(x); if (n) out.push(n); });
+  } else if (p) {
+    var n1 = normPlanItem(p); if (n1) out.push(n1);
+  }
+  if (!out.length && w.isPlan) {
+    if (Array.isArray(w.workouts) && w.workouts.length) {
+      w.workouts.forEach(function(x){ var n = normPlanItem(x); if (n) out.push(n); });
+    } else {
+      var n2 = normPlanItem({ name: w.label || '예정 훈련', detail: w.planDetail || w.geminiAdvice || '', intensity: w.intensity });
+      if (n2) out.push(n2);
+    }
+  }
+  return out;
+}
+function hasPlan(w){ return plannedItems(w).length > 0; }
+function completedItems(w){
+  return (w && Array.isArray(w.workouts)) ? w.workouts : [];
+}
+function isPlanOnly(w){
+  if (!w || typeof w !== 'object') return false;
+  if (completedItems(w).length) return false;
+  if (w.isPlan === true) return true;
+  return plannedItems(w).length > 0;
+}
+
 function workoutDays(){
   return state.workouts || DEFAULT_WORKOUTS;
 }
@@ -5857,14 +5913,22 @@ function renderGym(){
     var iso = y + '-' + pad2(mo) + '-' + pad2(d2);
     var w2 = all[iso];
     var meta = w2 ? (INTENSITY[w2.intensity] || INTENSITY.rest) : null;
-    var cls = 'gday' + (w2 ? ' ' + meta.cls : '') + (iso === todayIso ? ' today' : '') + (iso === state.gymDay ? ' sel' : '');
-    var label = w2 ? (w2.label || '운동') : '';
+    var planItems = plannedItems(w2);
+    var planOnly = isPlanOnly(w2);
+    var doneItems = completedItems(w2);
+    var cls = 'gday' + (w2 ? ' ' + meta.cls : '') + (planOnly ? ' plan' : '') +
+      (doneItems.length && planItems.length ? ' hasplan' : '') +
+      (iso === todayIso ? ' today' : '') + (iso === state.gymDay ? ' sel' : '');
+    var label = '';
+    if (w2) label = planOnly ? ('📅 ' + (planItems[0].name || w2.label || '예정')) : (w2.label || '운동');
     if (label && (window.innerWidth || 999) < 900) {
       label = String(label).split('·')[0].split(' ')[0];
     }
-    html += '<button type="button" class="' + cls + '" data-gymday="' + iso + '">' +
+    html += '<button type="button" class="' + cls + '" data-gymday="' + iso + '"' +
+      (planOnly ? ' data-plan="1"' : '') + '>' +
       '<span class="dnum">' + d2 + '</span>' +
       (w2 ? '<span class="glabel"><i style="background:' + meta.color + '"></i><span>' + esc(clip(label, 12)) + '</span></span>' : '') +
+      (doneItems.length && planItems.length ? '<span class="planmark" title="예정 훈련 있음">📅</span>' : '') +
       '</button>';
   }
   box.innerHTML = html;
@@ -5879,22 +5943,41 @@ function renderGymDay(){
   var w = iso ? all[iso] : null;
   if (!iso) { box.innerHTML = '<div class="empty">날짜를 눌러 그날 운동을 확인하세요.</div>'; return; }
   var meta = w ? (INTENSITY[w.intensity] || INTENSITY.rest) : null;
+  var planItems = plannedItems(w);
+  var doneItems = completedItems(w);
+  var planOnly = isPlanOnly(w);
   var html = '<div class="gd-head"><b>' + esc(fmtKoDate(iso)) + '</b>' +
-    (w ? '<span class="pill ' + meta.cls + '">' + meta.emoji + ' ' + meta.label + '</span>' : '') + '</div>';
+    (w ? '<span class="pill ' + meta.cls + '">' + meta.emoji + ' ' + meta.label + '</span>' : '') +
+    (doneItems.length ? '<span class="pill done">✅ 완료</span>' : '') +
+    (planItems.length ? '<span class="pill planned">📅 예정</span>' : '') + '</div>';
 
   if (!w) {
-    html += '<div class="empty" style="margin-top:8px">이 날은 가민 기록이 없어요.<br>운동한 날은 색 점으로 표시됩니다.</div>';
+    html += '<div class="empty" style="margin-top:8px">이 날은 가민 기록도, 예정 훈련도 없어요.<br>운동한 날은 색 점으로 표시됩니다.</div>';
     box.innerHTML = html; return;
   }
-  if (w.workouts && w.workouts.length) {
-    html += '<ul class="gd-list">';
-    w.workouts.forEach(function(x){
+  if (doneItems.length) {
+    html += '<div class="gd-sec">✅ 완료된 운동</div><ul class="gd-list">';
+    doneItems.forEach(function(x){
       var im = INTENSITY[x.intensity] || INTENSITY.medium;
       html += '<li><i style="background:' + im.color + '"></i><div><b>' + esc(x.name) + '</b>' +
         '<span>' + esc(x.detail || '') + '</span></div>' +
         '<em class="pill ' + im.cls + '">' + im.label + '</em></li>';
     });
     html += '</ul>';
+  }
+  if (planItems.length) {
+    html += '<div class="gd-sec">📅 제미나이 예정 훈련' + (planOnly ? ' <span class="sec-hint">· 아직 미완료</span>' : '') + '</div>';
+    html += '<ul class="gd-list plan">';
+    planItems.forEach(function(x){
+      var im = INTENSITY[x.intensity] || INTENSITY.medium;
+      html += '<li><i style="background:' + im.color + '"></i><div><b>' + esc(x.name) + '</b>' +
+        '<span>' + esc(x.detail || '') + '</span></div>' +
+        '<em class="pill ' + im.cls + '">' + im.label + '</em></li>';
+    });
+    html += '</ul>';
+  }
+  if (!doneItems.length && !planItems.length) {
+    html += '<div class="empty" style="margin-top:8px">이 날은 운동 기록이 없어요.</div>';
   }
   if (w.metrics) html += '<div class="gd-metrics">⌚ ' + esc(w.metrics) + '</div>';
   if (w.gemini) html += '<blockquote class="gd-note">🤖 <b>제미나이 분석</b><br>' + esc(w.gemini) + '</blockquote>';
@@ -5919,16 +6002,22 @@ function mergeWorkouts(remote){
     if (!remote.hasOwnProperty(k)) continue;
     var r = remote[k];
     if (!r || typeof r !== 'object') continue;
+    var plans = plannedItems(r);
     base[k] = {
       date: r.date || k,
       intensity: (INTENSITY[r.intensity] ? r.intensity : 'medium'),
-      label: r.label || (r.workouts && r.workouts[0] && r.workouts[0].name) || '운동',
+      label: r.label || (r.workouts && r.workouts[0] && r.workouts[0].name) || (plans[0] && plans[0].name) || '운동',
       load: (r.load == null ? null : Number(r.load)),
       workouts: Array.isArray(r.workouts) ? r.workouts.map(function(x){
         return { name: x.name || '운동', detail: x.detail || '', intensity: INTENSITY[x.intensity] ? x.intensity : 'medium' };
       }) : [],
+      planned: plans,
+      isPlan: (r.isPlan === true) || (!(Array.isArray(r.workouts) && r.workouts.length) && plans.length > 0),
+      planNote: r.planNote || '',
       metrics: r.metrics || '',
-      gemini: r.gemini || ''
+      gemini: r.gemini || '',
+      geminiAdvice: r.geminiAdvice || '',
+      summary: r.summary || ''
     };
   }
   state.workouts = base;
