@@ -5431,8 +5431,7 @@ function pollDb(){
       seedWorkouts();
     }
     if ($('#modalGym') && $('#modalGym').classList.contains('on')) renderGym();
-    if (deals && typeof deals === 'object' && Object.keys(deals).length) mergeDeals(deals);
-    else if (typeof seedDeals === 'function') seedDeals();
+    mergeDeals(deals && typeof deals === 'object' ? deals : null);
     if ($('#modalDeals') && $('#modalDeals').classList.contains('on')) renderDeals();
     renderDbBadge();
     if (wasOffline) toast('🔴 실시간 DB에 연결됐어요');
@@ -6819,8 +6818,6 @@ var DEFAULT_DEALS = {
   }
 };
 
-var DEALS = { seeded: false };
-
 function dealCatKey(cat, title){
   var c = String(cat || '').trim();
   var t = String(title || '');
@@ -6881,8 +6878,8 @@ function normDealDay(src, key){
 
 function dealDays(){
   var d = state.deals;
-  if (d && typeof d === 'object' && Object.keys(d).length) return d;
-  return DEFAULT_DEALS;
+  if (d && typeof d === 'object') return d;   /* DB가 준 목록이 있으면 그게 진실 (빈 목록 포함) */
+  return DEFAULT_DEALS;                       /* DB를 아직 못 읽었을 때만 내장 시드 */
 }
 function dayDeals(iso){
   if (!iso) return null;
@@ -7033,31 +7030,14 @@ function selectDealDate(iso){
    DB에 아무것도 없을 때만 내장 시드(DEFAULT_DEALS)를 보여준다. */
 function mergeDeals(remote){
   var base = {};
-  var got = false;
   if (remote && typeof remote === 'object') {
     Object.keys(remote).forEach(function(key){
       var day = normDealDay(remote[key], key);
-      if (day) { base[day.date] = day; got = true; }
+      if (day) base[day.date] = day;
     });
   }
-  if (got) {
-    state.deals = base;
-  } else if (!state.deals || !Object.keys(state.deals).length) {
-    state.deals = DEFAULT_DEALS;
-  }
-  return state.deals;
-}
-
-function seedDeals(){
-  if (typeof fbOn !== 'function' || !fbOn()) return Promise.resolve(null);
-  if (DEALS.seeded) return Promise.resolve(null);
-  if (typeof fbLocked === 'function' && fbLocked()) return Promise.resolve(null);
-  DEALS.seeded = true;
-  return fbPut('/deals', DEFAULT_DEALS).catch(function(e){
-    DEALS.seeded = false;
-    FB.lastError = e.message;
-    return null;
-  });
+  state.deals = base;
+  return base;
 }
 
 function refreshDeals(silent){
@@ -7071,8 +7051,7 @@ function refreshDeals(silent){
   }
   if (!silent) toast('할인 보드를 새로고침합니다');
   return fbReq('/deals').then(function(d){
-    if (d && typeof d === 'object' && Object.keys(d).length) mergeDeals(d);
-    else seedDeals();
+    mergeDeals(d && typeof d === 'object' ? d : null);
     if ($('#modalDeals') && $('#modalDeals').classList.contains('on')) renderDeals();
     return d;
   }).catch(function(e){
