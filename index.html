@@ -5920,9 +5920,14 @@ function renderGym(){
       (doneItems.length && planItems.length ? ' hasplan' : '') +
       (iso === todayIso ? ' today' : '') + (iso === state.gymDay ? ' sel' : '');
     var label = '';
-    if (w2) label = planOnly ? ('📅 ' + (planItems[0].name || w2.label || '예정')) : (w2.label || '운동');
-    if (label && (window.innerWidth || 999) < 900) {
-      label = String(label).split('·')[0].split(' ')[0];
+    if (w2) {
+      var nm = planOnly ? (planItems[0].name || w2.label || '예정') : (w2.label || '운동');
+      if ((window.innerWidth || 999) < 900) {
+        label = planOnly ? ('📅 ' + clip(String(nm).split(' ')[0], 4))
+                         : String(nm).split('·')[0].split(' ')[0];
+      } else {
+        label = planOnly ? ('📅 ' + nm) : nm;
+      }
     }
     html += '<button type="button" class="' + cls + '" data-gymday="' + iso + '"' +
       (planOnly ? ' data-plan="1"' : '') + '>' +
