@@ -7028,24 +7028,24 @@ function selectDealDate(iso){
   renderDeals();
 }
 
-/* DB → 화면. 날짜 키(YYYY-MM-DD)와 latest 를 모두 받아들인다. */
+/* DB → 화면. 날짜 키(YYYY-MM-DD)와 latest 를 모두 받아들인다.
+   DB가 진실이다 — 사장님이 지운 날짜(기간이 끝난 할인)는 화면에서도 같이 빠진다.
+   DB에 아무것도 없을 때만 내장 시드(DEFAULT_DEALS)를 보여준다. */
 function mergeDeals(remote){
   var base = {};
-  var k;
-  for (k in DEFAULT_DEALS) if (DEFAULT_DEALS.hasOwnProperty(k)) base[k] = DEFAULT_DEALS[k];
-  for (k in (state.deals || {})) {
-    if (!state.deals.hasOwnProperty(k)) continue;
-    var prev = state.deals[k];
-    if (prev && prev.items && prev.items.length) base[k] = prev;
-  }
+  var got = false;
   if (remote && typeof remote === 'object') {
     Object.keys(remote).forEach(function(key){
       var day = normDealDay(remote[key], key);
-      if (day) base[day.date] = day;
+      if (day) { base[day.date] = day; got = true; }
     });
   }
-  state.deals = base;
-  return base;
+  if (got) {
+    state.deals = base;
+  } else if (!state.deals || !Object.keys(state.deals).length) {
+    state.deals = DEFAULT_DEALS;
+  }
+  return state.deals;
 }
 
 function seedDeals(){
