@@ -6935,6 +6935,8 @@ function renderDeals(){
   var box = $('#dealList'); if (!box) return;
   var ds = dealDates();
   var iso = state.dealDate || (ds.length ? ds[ds.length - 1] : '');
+  /* 고른 날짜가 DB에 없으면(지워졌거나 오래된 기억) 최신 날짜로 돌아온다 */
+  if (ds.length && ds.indexOf(iso) < 0) iso = ds[ds.length - 1];
   state.dealDate = iso;
   var day = dayDeals(iso);
 
